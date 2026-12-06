@@ -1,0 +1,30 @@
+/* Hallmark · theme: Spore · informational pages · v2.0.0 */
+.page {
+  max-width: 70ch;
+  margin: var(--space-3xl) auto;
+  padding: 0 var(--space-md);
+}
+
+.page h1 {
+  margin-bottom: var(--space-lg);
+}
+
+.page p {
+  margin-bottom: var(--space-md);
+  color: var(--color-ink-2);
+  line-height: 1.7;
+}
+
+.page > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: var(--space-sm);
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+.page > a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

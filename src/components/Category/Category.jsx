@@ -13,7 +13,7 @@ const Category = () => {
       {data?.genres?.map(genre=>(
         <li key={genre.id}>
           <Link
-            to={`genre/${genre.name.toLowerCase()}`}
+            to={`genre/${genre.name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}?genreId=${genre.id}`}
             onClick={()=>dispatch(selectGenre(genre.id))}
           >
             {genre.name}

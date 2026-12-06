@@ -11,6 +11,7 @@ const Category = lazy(() => import('./Category/Category.jsx'))
 const MovieInformation = lazy(() => import('./MovieInformation/MovieInformation.jsx'))
 const Actor = lazy(() => import('./Actor/Actor.jsx'))
 const Error = lazy(() => import('./Error/Error.jsx'))
+const InfoPage = lazy(() => import('./InfoPage.jsx'))
 
 const router = createBrowserRouter([
   {
@@ -20,7 +21,14 @@ const router = createBrowserRouter([
       {
         path:'/',
         element:<Home/>,
-        
+      },
+      {
+        path:'/about',
+        element:<InfoPage page="about"/>
+      },
+      {
+        path:'/privacy',
+        element:<InfoPage page="privacy"/>
       },
       {
         path:'/actors/:id',

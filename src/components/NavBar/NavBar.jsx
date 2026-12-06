@@ -1,9 +1,33 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { FaHome } from 'react-icons/fa'
 import logo from '../../assets/logo.svg'
 import { NavLink,Link } from 'react-router-dom'
 import classes from './NavBar.module.css'
 import SearchInput from '../SearchInput/SearchInput'
+
+const THEME_STORAGE_KEY = 'entertainment-theme'
+
+const readThemePreference = () => {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
+  } catch (error) {
+    console.error('Could not read the saved theme preference.', error)
+    return 'dark'
+  }
+}
+
 const NavBar = () => {
+  const [theme, setTheme] = useState(readThemePreference)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch (error) {
+      console.error('Could not save the theme preference.', error)
+    }
+  }, [theme])
+
   return (
     <div className={classes.nav}>
         <Link to="/">
@@ -12,7 +36,7 @@ const NavBar = () => {
         </Link>
         <nav aria-label="Main navigation">
             <NavLink to='/' end aria-label="Home" title="Home" className={({isActive})=> isActive ? classes.active : undefined }>
-              <svg aria-hidden="true" fill="currentColor" width="1em" height="1em" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M8 0H1C.4 0 0 .4 0 1v7c0 .6.4 1 1 1h7c.6 0 1-.4 1-1V1c0-.6-.4-1-1-1Zm0 11H1c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h7c.6 0 1-.4 1-1v-7c0-.6-.4-1-1-1ZM19 0h-7c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h7c.6 0 1-.4 1-1V1c0-.6-.4-1-1-1Zm0 11h-7c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h7c.6 0 1-.4 1-1v-7c0-.6-.4-1-1-1Z"></path></svg>
+              <FaHome aria-hidden="true"/>
               <span>Home</span>
             </NavLink>
             <NavLink to='/movie' aria-label="Movies" title="Movies" className={({isActive})=> isActive ? classes.active : undefined }>
@@ -24,7 +48,18 @@ const NavBar = () => {
               <span>TV</span>
             </NavLink>
         </nav>
-        <SearchInput/>
+        <div className={classes.searchActions}>
+          <SearchInput/>
+          <button
+            type="button"
+            className={classes.themeToggle}
+            onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            aria-pressed={theme === 'light'}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☼' : '◐'}</span>
+          </button>
+        </div>
     </div>
   )
 }

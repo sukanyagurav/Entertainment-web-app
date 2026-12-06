@@ -33,6 +33,8 @@ body {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 100vh;
   min-height: 100dvh;
@@ -45,7 +47,32 @@ body {
   color: var(--color-ink);
 }
 
+body::before,
+body::after {
+  position: fixed;
+  z-index: 0;
+  width: clamp(240px, 42vw, 560px);
+  aspect-ratio: 1;
+  border: 1px solid var(--ambient-ring);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ambient-glow), transparent 68%);
+  content: "";
+  pointer-events: none;
+}
+
+body::before {
+  top: -34%;
+  right: -24%;
+}
+
+body::after {
+  bottom: -24%;
+  left: -22%;
+}
+
 #root {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -78,6 +105,23 @@ main {
   min-height: 0;
   margin: 0 auto 0;
   padding-bottom: var(--space-2xl);
+}
+
+.skipLink {
+  position: absolute;
+  z-index: calc(var(--z-tooltip) + 1);
+  top: var(--space-xs);
+  left: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  transform: translateY(-160%);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.skipLink:focus {
+  transform: translateY(0);
 }
 
 img,
@@ -215,27 +259,22 @@ select:focus-visible {
   flex: initial;
 }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  background: color-mix(in oklch, var(--color-paper) 86%, transparent);
-}
-
 .modal {
-  position: fixed;
-  inset: 50% auto auto 50%;
-  z-index: calc(var(--z-modal) + 1);
   display: flex;
   flex-direction: column;
   width: min(80rem, calc(100% - 32px));
   max-width: 100%;
   height: min(600px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
   padding: var(--space-lg);
-  transform: translate(-50%, -50%);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   background: var(--color-paper-2);
+}
+
+.modal::backdrop {
+  background: color-mix(in oklch, var(--color-paper) 86%, transparent);
 }
 
 .modal .close {
@@ -263,6 +302,20 @@ footer {
   color: var(--color-muted);
   text-align: center;
   font-size: var(--text-xs);
+}
+
+footer p {
+  max-width: none;
+  margin: 0 auto;
+  text-align: center;
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
 }
 
 footer a {

@@ -46,6 +46,38 @@
   transition: color var(--dur-short) var(--ease-out);
 }
 
+.themeToggle {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.themeToggle:hover {
+  background: var(--color-paper-3);
+  color: var(--color-accent);
+}
+
+.themeToggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.themeToggle > span:first-child {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
 .nav nav a::after {
   position: absolute;
   right: 50%;
@@ -79,16 +111,26 @@
   left: var(--space-md);
 }
 
-.nav > form {
-  flex: 0 1 340px;
+.searchActions {
+  display: flex;
+  flex: 0 1 400px;
+  align-items: center;
+  gap: var(--space-sm);
   margin-left: auto;
+  min-width: 0;
+}
+
+.searchActions > form {
+  flex: 1 1 340px;
+  min-width: 0;
+  margin-left: 0;
 }
 
 @media (max-width: 1024px) {
   .nav {
     display: grid;
     grid-template-areas:
-      "brand search"
+      "brand actions"
       "menu menu";
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--space-sm) var(--space-md);
@@ -137,17 +179,16 @@
     height: 20px;
   }
 
-  .nav > form {
-    grid-area: search;
+  .searchActions {
+    grid-area: actions;
     justify-self: end;
-    width: min(100%, 400px);
-    min-width: 0;
+    width: 100%;
     margin-left: 0;
   }
 }
 
 @media (max-width: 520px) {
-  .nav > form {
+  .searchActions > form {
     width: 100%;
   }
 }

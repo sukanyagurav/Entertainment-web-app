@@ -88,7 +88,7 @@ export const tmdbApi=createApi({
             query:({type,id})=> `${type}/${id}/watch/providers?api_key=${tmdbApiKey}`
         }),
         getRecommendations:builder.query({
-            query:({type,movie_id,list})=>`${type}/${movie_id}/${list}?api_key=${tmdbApiKey}`
+            query:({type,movie_id,list,page = 1})=>`${type}/${movie_id}/${list}?page=${page}&api_key=${tmdbApiKey}`
         }),
         getActorsDetailysById:builder.query({
             query:({id})=> `person/${id}?append_to_response=movie_credits,tv_credits&api_key=${tmdbApiKey}`

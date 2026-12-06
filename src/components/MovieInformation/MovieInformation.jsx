@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import classes from './MovieInformatio.module.css'
 import { useParams,useLocation,Link } from 'react-router-dom'
 import { useGetMovieQuery,useGetRecommendationsQuery } from '../services/movies'
@@ -11,9 +11,12 @@ import { useDispatch } from 'react-redux'
 import Movie from '../Movie/Movie'
 import { useState } from 'react'
 import WatchProviders from './WatchProviders'
+import Pagination from '../Pagination/Pagination'
+
 const MovieInformation = () => {
 
   const castRef = useRef(null)
+  const trailerDialogRef = useRef(null)
   const path = useLocation()
   const searchTermValidation=path.pathname.split('/')[1]
   const dispatch = useDispatch()
@@ -26,26 +29,63 @@ const MovieInformation = () => {
   }
   const [isOpen,setIsOpen] =useState(false)
   const {id} = useParams()
-  const {data,isFetching,error} = useGetMovieQuery({type,id})
-  const {data:recommendations,isFetching:isRecommendationsFetching}= useGetRecommendationsQuery({type,movie_id:id,list:'recommendations'})
+  const recommendationsKey = `${type}:${id}`
+  const [recommendationsState,setRecommendationsState] = useState({ key: '', page: 1 })
+  const recommendationsPage = recommendationsState.key === recommendationsKey
+    ? recommendationsState.page
+    : 1
+  const setRecommendationsPage = nextPage => {
+    setRecommendationsState(previous => {
+      const currentPage = previous.key === recommendationsKey ? previous.page : 1
+      return {
+        key: recommendationsKey,
+        page: typeof nextPage === 'function' ? nextPage(currentPage) : nextPage,
+      }
+    })
+  }
+  const {
+    data,
+    isFetching,
+    error,
+    refetch: refetchMovie,
+  } = useGetMovieQuery({type,id},{skip:!id || !type})
+  const {
+    currentData: recommendations,
+    isFetching: isRecommendationsFetching,
+    error: recommendationsError,
+    refetch: refetchRecommendations,
+  } = useGetRecommendationsQuery(
+    {type,movie_id:id,list:'recommendations',page:recommendationsPage},
+    {skip:!id || !type}
+  )
   const topCast = (data?.credits?.cast || [])
     .filter(actor=>actor.known_for_department === 'Acting')
     .sort((a,b)=>b.popularity - a.popularity)
     .slice(0,8)
     .filter(actor=>actor.profile_path)
 
+  useEffect(() => {
+    const dialog = trailerDialogRef.current
+    if(isOpen && dialog && !dialog.open){
+      dialog.showModal()
+    }
+  }, [isOpen])
+
   if(error){
-    return <p style={{textAlign:'center'}}>Something went wrong, Please try again after sometime!.
-    <Link to="/">Home</Link></p>
+    return (
+      <p role="alert" style={{textAlign:'center'}}>
+        Could not load this title. <button type="button" onClick={refetchMovie}>Try again</button>
+        {' '}<Link to="/">Go home</Link>
+      </p>
+    )
   } 
   if(isFetching){
-    return <img src={loadingImg} style={{width:'60px',height:'60px',marginInline:'auto'}}/>
+    return <div role="status" aria-busy="true"><span className="visually-hidden">Loading title…</span><img src={loadingImg} alt="" style={{width:'60px',height:'60px',marginInline:'auto'}}/></div>
+  }
+  if(!data){
+    return <p role="status">No title details were found.</p>
   }
  
-  function onClose(){
-    setIsOpen(false)
-  }
-
   function scrollCast(direction){
     const castList = castRef.current
     if(!castList) return
@@ -84,21 +124,21 @@ const MovieInformation = () => {
           alt={(type==='movie') ? data?.original_title : data?.original_name}
         />
         <div className={classes.movieContent}>
-          <h2>{(type==='movie') ? data?.original_title : data?.original_name} ({(type==='movie') ? data?.release_date.split('-')[0] : data?.first_air_date.split('-')[0]})</h2>
+          <h2>{(type==='movie') ? data.original_title : data.original_name} ({(type==='movie') ? data.release_date?.split('-')[0] : data.first_air_date?.split('-')[0]})</h2>
           <span className={classes.tagLine}>{data?.tagline}</span>
          
           <ul className={classes.movie_stat}>
             <li><Rating rating={data?.vote_average}/> </li>
             { data?.runtime && <li><h6>{data?.runtime}min</h6></li>}
-            {data?.seasons && <li><h6>{data?.seasons >1 ? 'Seasons' : 'Season'}: {data?.seasons.length}</h6></li>}
-            <li><h6>{data?.spoken_languages.length > 0? data?.spoken_languages[0].name : ''}</h6></li>
+            {data?.number_of_seasons && <li><h6>{data.number_of_seasons > 1 ? 'Seasons' : 'Season'}: {data.number_of_seasons}</h6></li>}
+            {data?.spoken_languages?.[0]?.name && <li><h6>{data.spoken_languages[0].name}</h6></li>}
           </ul>
           <ul className={`${classes.links} ${classes.mediaActions}`}>
             <li className="uiTooltip" data-tooltip="Trailer">
               <button
                 className={classes.primaryAction}
                 onClick={()=>setIsOpen(true)}
-                disabled={!data?.videos?.results?.[0]?.key}
+                disabled={!data?.videos?.results?.some(video => video.site === 'YouTube' && video.type === 'Trailer' && video.key)}
                 aria-label="Trailer"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -127,12 +167,15 @@ const MovieInformation = () => {
           <p className={classes.description}>{data?.overview}</p>
           <p className={classes.headings}>Genre</p>
           <ul className={classes.movie_genres}>
-          {data?.genres.map(genre=>(
-              <li><Link to={`/${type}/genre/${genre.name.toLowerCase()}`}>
-              <button onClick={()=>dispatch(selectGenre(genre.id))}>
+          {(data?.genres || []).map(genre=>(
+              <li key={genre.id}>
+                <Link
+                  to={`/${type}/genre/${genre.name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}?genreId=${genre.id}`}
+                  onClick={()=>dispatch(selectGenre(genre.id))}
+                >
                   {genre.name}
-              </button>
-              </Link></li>
+                </Link>
+              </li>
             ))}
           </ul>
           <p className={classes.headings}>Top Cast:</p>
@@ -168,25 +211,49 @@ const MovieInformation = () => {
       
     </article>
     <WatchProviders type={type} id={id}/>
-    <section className="CommonContainer">
-            <h3 className="headings">You may also like</h3>
-            <div className="movieContainer">
-                {
-                  recommendations.results.length > 0 ? recommendations.results.slice(0,12).map((item,index)=>(
-                    <Movie item={item} type={type} isPriority={index === 0}/>
-                  ))
-                  : <p style={{textAlign:'center'}}>Sorry, nothing was found.</p>
-                }
+    <section className="CommonContainer" aria-labelledby="recommendations-heading">
+            <h3 className="headings" id="recommendations-heading">You may also like</h3>
+            {isRecommendationsFetching && !recommendations && (
+              <p role="status">Loading recommendations…</p>
+            )}
+            {recommendationsError && (
+              <p role="alert">
+                Could not load recommendations.{' '}
+                <button type="button" onClick={refetchRecommendations}>Try again</button>
+              </p>
+            )}
+            {!isRecommendationsFetching && !recommendationsError && recommendations?.results?.length > 0 && (
+              <>
+                <div className="movieContainer">
+                  {recommendations.results.map((item,index)=>(
+                    <Movie key={`${item.media_type || type}-${item.id}`} item={item} type={type} isPriority={index === 0}/>
+                  ))}
                 </div>
+                <Pagination
+                  currentPage={recommendationsPage}
+                  setPage={setRecommendationsPage}
+                  totalPages={recommendations.total_pages}
+                />
+              </>
+            )}
+            {!isRecommendationsFetching && !recommendationsError && recommendations && !recommendations.results?.length && (
+              <p role="status">Sorry, nothing was found.</p>
+            )}
     </section>
-  {isOpen && 
-    <>
-        <div className="backdrop" onClick={onClose}/>
-        <dialog open={isOpen} className='modal'> 
-          <button onClick={onClose} className='close'> X</button>
-        <iframe autoPlay title="trailer" src={`https://www.youtube.com/embed/${data.videos.results[0].key}`}/>
+  {isOpen &&
+        <dialog
+          ref={trailerDialogRef}
+          className="modal"
+          aria-label="Movie trailer"
+          onCancel={event => {
+            event.preventDefault()
+            setIsOpen(false)
+          }}
+          onClose={() => setIsOpen(false)}
+        >
+          <button type="button" onClick={() => trailerDialogRef.current?.close()} className="close" autoFocus aria-label="Close trailer">Close</button>
+          <iframe title="Trailer" src={`https://www.youtube.com/embed/${data.videos.results.find(video => video.site === 'YouTube' && video.type === 'Trailer' && video.key)?.key}`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
         </dialog>
-    </>
   }
     </>
   

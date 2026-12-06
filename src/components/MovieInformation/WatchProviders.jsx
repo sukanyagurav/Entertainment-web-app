@@ -30,7 +30,10 @@ const getRegionName = code => {
 
 const WatchProviders = ({ type, id }) => {
   const [region, setRegion] = useState(getSavedRegion)
-  const { data, isFetching, error, refetch } = useGetWatchProvidersQuery({ type, id })
+  const { data, isFetching, error, refetch } = useGetWatchProvidersQuery(
+    { type, id },
+    { skip: !id || !['movie', 'tv'].includes(type) }
+  )
   const regionData = data?.results?.[region]
   const hasProviders = PROVIDER_GROUPS.some(group => regionData?.[group.key]?.length)
 

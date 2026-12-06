@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useRef, useEffect } from 'react'
 import { useGetInitialMoviesQuery } from '../services/movies'
 import { Link, useLocation } from 'react-router-dom'
 import classes from './Carousel.module.css'
@@ -13,39 +13,21 @@ const SCROLL_STEP = 300
 const INITIAL_SKELETON_COUNT = 6
 
 
-const Carousel = ({heading_name,type,tag,genreName,isPriority = false}) => {
-    const [hasEnteredViewport,setHasEnteredViewport] = useState(isPriority)
+const Carousel = ({heading_name,type,tag,genreName,isPriority = false,onQueryStateChange}) => {
     const scrollRef = useRef(null)
-    const sectionRef = useRef(null)
-    const shouldLoad = isPriority || hasEnteredViewport
 
-  const {data,isFetching,error,refetch} = useGetInitialMoviesQuery(
-    {type,page:1,genreName},
-    {skip:!shouldLoad}
-  )
+  const {data,isFetching,error} = useGetInitialMoviesQuery({type,page:1,genreName})
   const dispatch = useDispatch()
   const location = useLocation()
   const movies = data?.results || []
 
   useEffect(() => {
-    if(shouldLoad) return
-
-    const section = sectionRef.current
-    if(!section) return
-    if(typeof IntersectionObserver === 'undefined'){
-      setHasEnteredViewport(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if(entry.isIntersecting){
-        setHasEnteredViewport(true)
-        observer.disconnect()
-      }
-    }, {rootMargin:'500px 0px'})
-    observer.observe(section)
-    return () => observer.disconnect()
-  }, [shouldLoad])
+    onQueryStateChange?.(`${type}:${genreName}`, {
+      failed: Boolean(error),
+      hasData: movies.length > 0,
+      settled: !isFetching && (Boolean(error) || data !== undefined),
+    })
+  }, [data, error, genreName, isFetching, movies.length, onQueryStateChange, type])
 
   const scrollTo = (direction) => {
     const el = scrollRef.current
@@ -60,11 +42,8 @@ const Carousel = ({heading_name,type,tag,genreName,isPriority = false}) => {
     el.scrollBy({ left: amount, behavior: 'smooth' })
   }
 
-  if(error && movies.length === 0){
-    return <p style={{textAlign:'center'}}>Something went wrong try again after sometime!</p>
-  }
   return (
-    <section className={classes.carousel} ref={sectionRef}>
+    <section className={classes.carousel}>
         <div className={classes.carousel_header}>
              <h2>{heading_name} <span className={classes.badge}>{tag}</span></h2>
              <Link
@@ -86,7 +65,7 @@ const Carousel = ({heading_name,type,tag,genreName,isPriority = false}) => {
               <path d="M19 12H5m0 0 7 7m-7-7 7-7" />
             </svg>
           </button>
-          <div className={classes.carousel_body} ref={scrollRef} aria-busy={shouldLoad && isFetching && movies.length === 0}>
+          <div className={classes.carousel_body} ref={scrollRef} aria-busy={isFetching && movies.length === 0}>
             {
                movies.map((movie,index)=>(
                     <div className="container_card" key={movie.id}>
@@ -119,7 +98,7 @@ const Carousel = ({heading_name,type,tag,genreName,isPriority = false}) => {
 
                 ))
             }
-            {shouldLoad && isFetching && movies.length === 0 && <MovieSkeleton count={INITIAL_SKELETON_COUNT}/>}
+            {isFetching && movies.length === 0 && <MovieSkeleton count={INITIAL_SKELETON_COUNT}/>}
           </div>
           <button
             className={`${classes.carousel_arrow_right} railArrow`}
@@ -131,9 +110,6 @@ const Carousel = ({heading_name,type,tag,genreName,isPriority = false}) => {
             </svg>
           </button>
         </div>
-        {error && movies.length > 0 && (
-          <p role="alert">Could not refresh titles. <button onClick={refetch}>Retry</button></p>
-        )}
     </section>
   )
 }

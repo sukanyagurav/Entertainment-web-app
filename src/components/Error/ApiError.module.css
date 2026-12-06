@@ -1,0 +1,194 @@
+/* Hallmark · shape: error state · genre: atmospheric · theme: Spore (inherited) · signature: film-failure mark · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E5 S4 R5 V4 · weakest: S, action hierarchy follows the existing coral system */
+.error {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  display: flex;
+  min-height: min(72vh, 680px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2xl) var(--space-md);
+  text-align: center;
+}
+
+.error__icon {
+  display: grid;
+  width: clamp(92px, 14vw, 144px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: var(--space-md);
+  border: 1px solid var(--ambient-ring);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 var(--space-md) var(--ambient-glow);
+  color: var(--color-accent-ink);
+  font-size: clamp(3.5rem, 8vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.error__title {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: break-word;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: clamp(var(--text-xl), 3vw, var(--text-2xl));
+  font-weight: 700;
+}
+
+.error__message {
+  max-width: 42ch;
+  margin: var(--space-xs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.error__retry,
+.error__home {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.error__retry {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.error__retry:hover {
+  border-color: var(--color-accent-2);
+  background: var(--color-accent-2);
+}
+
+.error__retry:active,
+.error__home:active,
+.notice__retry:active {
+  transform: scale(0.98);
+}
+
+.error__retry:disabled,
+.notice__retry:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.error__retry svg,
+.error__home svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.error__home {
+  background: transparent;
+  color: var(--color-ink-2);
+}
+
+.error__home:hover {
+  border-color: var(--color-ink-2);
+  color: var(--color-ink);
+}
+
+.error__tip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.error__tip span {
+  display: grid;
+  width: 28px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  font-weight: 700;
+}
+
+.error__retry:focus-visible,
+.error__home:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.notice__retry {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.notice__retry:hover {
+  border-color: var(--color-accent-2);
+  background: var(--color-accent-2);
+}
+
+.notice__retry:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .error {
+    min-height: 64vh;
+    padding-inline: var(--space-sm);
+  }
+
+  .error__tip {
+    max-width: 35ch;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error__retry,
+  .error__home {
+    transition: none;
+  }
+}
